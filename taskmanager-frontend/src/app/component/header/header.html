@@ -1,0 +1,18 @@
+<header class="header">
+  <div>TaskManager</div>
+
+  <nav class="nav">
+    @if (!auth.isLoggedIn()) {
+      <button routerLink="/login">Login</button>
+    } @else {
+      <button routerLink="/assignments">Assignments</button>
+      <button (click)="logout()">Logout</button>
+
+      @if (auth.me) {
+        <span class="me">
+          {{ auth.me.name }} ({{ auth.me.role }})
+        </span>
+      }
+    }
+  </nav>
+</header>

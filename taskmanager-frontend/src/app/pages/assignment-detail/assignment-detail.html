@@ -1,0 +1,115 @@
+@if (assignment) {
+  <h2>{{ assignment.title }}</h2>
+  <p>{{ assignment.description }}</p>
+  <p><b>Határidő:</b> {{ assignment.deadline }}</p>
+
+  @if (auth.isStudent()) {
+
+    @if (mySubmissionLoading) {
+      <p>Töltés...</p>
+
+    } @else if (mySubmission) {
+
+      <h3>A te leadásod</h3>
+      <p><b>Leadva:</b> {{ mySubmission.submittedAt }}</p>
+
+      @if (mySubmission.textAnswer) {
+        <p><b>Szöveg:</b> {{ mySubmission.textAnswer }}</p>
+      }
+
+      @if (mySubmission.fileUrl) {
+        <p>
+          <b>URL:</b>
+          <a [href]="mySubmission.fileUrl" target="_blank">{{ mySubmission.fileUrl }}</a>
+        </p>
+      }
+
+      <h3>Értékelés</h3>
+      @if (mySubmission.score == null) {
+        <p><i>Még nincs értékelve.</i></p>
+      } @else {
+        <p><b>Pontszám:</b> {{ mySubmission.score }}</p>
+
+        @if (mySubmission.feedback) {
+          <p><b>Visszajelzés:</b> {{ mySubmission.feedback }}</p>
+        } @else {
+          <p><i>Nincs szöveges visszajelzés.</i></p>
+        }
+      }
+
+    } @else if (mySubmissionNotFound) {
+
+      <h3>Megoldás leadása</h3>
+      <form [formGroup]="submitForm" (ngSubmit)="submit()">
+        <label>Szöveges válasz</label>
+        <textarea formControlName="textAnswer"></textarea>
+
+        <label>URL (opcionális)</label>
+        <input type="text" formControlName="fileUrl" />
+
+        <button>Küldés</button>
+      </form>
+
+    } @else {
+
+      <p><i>Nem sikerült betölteni a leadásod állapotát.</i></p>
+      <button (click)="loadMySubmission()">Újrapróbál</button>
+
+    }
+  }
+
+  @if (auth.isInstructor()) {
+    <h3>Leadások</h3>
+
+    @if (submissionsLoading) {
+      <p>Töltés...</p>
+
+    } @else if (submissionsError) {
+      <p><b>{{ submissionsError }}</b></p>
+      <button (click)="loadSubmissions()">Újrapróbál</button>
+
+    } @else if (submissions.length === 0) {
+      <p><i>Még nincs leadva semmi ehhez a beadandóhoz.</i></p>
+
+    } @else {
+      @for (s of submissions; track s.id) {
+        <div class="card">
+          <div><b>Submission #{{ s.id }}</b></div>
+          <div>Leadva: {{ s.submittedAt }}</div>
+
+          @if (s.textAnswer) {
+            <div><b>Szöveg:</b> {{ s.textAnswer }}</div>
+          }
+
+          @if (s.fileUrl) {
+            <div>
+              <b>URL:</b>
+              <a [href]="s.fileUrl" target="_blank">{{ s.fileUrl }}</a>
+            </div>
+          }
+
+          <h4>Osztályzás</h4>
+          <form [formGroup]="gradeForms[s.id]" (ngSubmit)="grade(s.id)">
+            <label>Pontszám (0–100)</label>
+            <input type="number" formControlName="score" />
+
+            <label>Visszajelzés</label>
+            <textarea formControlName="feedback"></textarea>
+
+            <button>Mentés</button>
+          </form>
+        </div>
+      }
+    }
+  }
+
+} @else {
+
+  @if (loading) {
+    <p>Töltés...</p>
+  } @else {
+    <p><b>{{ errorMsg }}</b></p>
+    <button (click)="load()">Retry</button>
+  }
+
+}

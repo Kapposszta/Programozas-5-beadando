@@ -1,0 +1,12 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: beadando
+  datasource:
+    url: jdbc:postgresql://localhost:5436/task_manager_db
+    username: task_manager
+    password: Secret12345678.
+    driver-class-name: org.postgresql.Driver
+

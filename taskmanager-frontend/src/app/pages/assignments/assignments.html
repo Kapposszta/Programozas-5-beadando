@@ -1,0 +1,25 @@
+<h2>Assignments</h2>
+
+@if (auth.isInstructor()) {
+  <h3>Create new assignment</h3>
+  <form [formGroup]="createForm" (ngSubmit)="create()" class="card">
+    <label>Title</label>
+    <input type="text" formControlName="title" />
+
+    <label>Description</label>
+    <textarea formControlName="description"></textarea>
+
+    <label>Deadline</label>
+    <input type="datetime-local" formControlName="deadline" />
+
+    <button>Create</button>
+  </form>
+}
+
+@for (a of list; track a.id) {
+  <div class="card">
+    <div><b>{{ a.title }}</b></div>
+    <div>Deadline: {{ a.deadline }}</div>
+    <button [routerLink]="['/assignments', a.id]">Open</button>
+  </div>
+}

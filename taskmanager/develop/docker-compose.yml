@@ -1,0 +1,17 @@
+name: taskmanager-A0JE4D
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: task_manager
+      POSTGRES_PASSWORD: Secret12345678.
+      POSTGRES_DB: task_manager_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  pgdata:
